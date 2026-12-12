@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import HomePage from "@/pages/HomePage";
 import SubmitReportPage from "@/pages/SubmitReportPage";
+import TrendsPage from "@/pages/TrendsPage";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/submit" element={<SubmitReportPage />} />
+          <Route path="/trends" element={<TrendsPage />} />
         </Routes>
       </div>
     </BrowserRouter>

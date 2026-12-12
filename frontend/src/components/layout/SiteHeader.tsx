@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 
@@ -19,7 +19,24 @@ export function SiteHeader() {
           </span>
           <span className="truncate">Chains of Solidarity</span>
         </Link>
-        <nav aria-label="Primary">
+        <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
+          {[
+            { to: "/", label: "Map" },
+            { to: "/trends", label: "Trends" },
+          ].map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end
+              className={({ isActive }) =>
+                `rounded-md px-2 py-1.5 text-sm font-medium transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-foreground sm:px-3 ${
+                  isActive ? "bg-white/10" : "text-brand-foreground/80"
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
           <Button
             asChild
             size="sm"
