@@ -122,6 +122,7 @@ export function FilterDrawer({
                   return (
                     <div
                       key={category.id}
+                      title={category.description}
                       className="flex items-start gap-3 rounded-md px-2 py-2 hover:bg-muted"
                     >
                       <Checkbox

@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS events (
 
 CREATE TABLE IF NOT EXISTS categories (
     id TEXT PRIMARY KEY,
-    label TEXT NOT NULL
+    label TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS event_categories (
@@ -76,11 +77,4 @@ CREATE INDEX IF NOT EXISTS idx_event_sources_source
 CREATE INDEX IF NOT EXISTS idx_corrections_event
     ON corrections(event_id, created_at);
 
-INSERT INTO categories (id, label) VALUES
-    ('land_confiscation', 'Land confiscation'),
-    ('settler_state_violence', 'Settler/state violence'),
-    ('demolitions', 'Demolitions'),
-    ('forced_displacement', 'Forced displacement'),
-    ('tourism_normalization', 'Tourism/normalization on occupied land'),
-    ('corporate_institutional_complicity', 'Corporate/institutional complicity')
-ON CONFLICT(id) DO NOTHING;
+-- Categories are seeded from app/reference.py by app/db.py.

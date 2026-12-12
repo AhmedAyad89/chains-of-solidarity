@@ -35,7 +35,7 @@ def event_payload(**overrides: Any) -> dict[str, Any]:
         "locality": "Test locality",
         "latitude": 31.5,
         "longitude": 34.4,
-        "category_ids": ["demolitions"],
+        "category_ids": ["strategic_acquisition"],
         "trust_rating": "reported",
         "trust_rationale": "Synthetic rationale for an isolated API test.",
         "sources": [source_payload()],
@@ -96,7 +96,7 @@ def test_create_and_get_event_with_url_less_local_report(client: TestClient) -> 
         title="  Illustrative local report event  ",
         region="   ",
         locality="  Example locality  ",
-        category_ids=["demolitions", "forced_displacement"],
+        category_ids=["strategic_acquisition", "planned_gentrification"],
         sources=[
             source_payload(
                 publisher="  Local witnesses  ",
@@ -115,8 +115,8 @@ def test_create_and_get_event_with_url_less_local_report(client: TestClient) -> 
     assert created["corrections"] == []
     assert created["source_count"] == 1
     assert [category["id"] for category in created["categories"]] == [
-        "demolitions",
-        "forced_displacement",
+        "strategic_acquisition",
+        "planned_gentrification",
     ]
     assert created["sources"] == [
         {
@@ -292,7 +292,7 @@ def test_verified_requires_two_distinct_supporting_sources(client: TestClient) -
         {"occurred_start": "20240110"},
         {"occurred_start": "2024-01-10", "occurred_end": "2024-01-09"},
         {"category_ids": []},
-        {"category_ids": ["demolitions", "demolitions"]},
+        {"category_ids": ["strategic_acquisition", "strategic_acquisition"]},
         {"category_ids": ["unknown_category"]},
     ],
 )
@@ -365,7 +365,7 @@ def test_category_country_and_search_filters_have_deduplicated_stats(
         occurred_start="2024-01-01",
         locality="Alpha locality",
         region="Northern test region",
-        category_ids=["demolitions", "forced_displacement"],
+        category_ids=["strategic_acquisition", "planned_gentrification"],
         sources=[
             source_payload(title="First test citation"),
             source_payload(title="Second test citation"),
@@ -377,13 +377,13 @@ def test_category_country_and_search_filters_have_deduplicated_stats(
         occurred_start="2025-01-01",
         locality="Beta locality",
         region=None,
-        category_ids=["demolitions"],
+        category_ids=["strategic_acquisition"],
         sources=[source_payload(title="Third test citation")],
     )
 
     response = client.get(
         "/api/events",
-        params=[("category", "demolitions"), ("category", "forced_displacement")],
+        params=[("category", "strategic_acquisition"), ("category", "planned_gentrification")],
     )
     assert response.status_code == 200
     body = response.json()
@@ -397,7 +397,7 @@ def test_category_country_and_search_filters_have_deduplicated_stats(
     combined = client.get(
         "/api/events",
         params={
-            "category": "forced_displacement",
+            "category": "planned_gentrification",
             "country": "PS",
             "q": "  ALPHA  ",
         },

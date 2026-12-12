@@ -420,10 +420,7 @@ export default function HomePage() {
                 >
                   Evidence, placed on the map.
                 </h1>
-                <p className="mt-2 hidden max-w-xl text-sm leading-6 text-muted-foreground sm:block">
-                  Explore documented events, inspect their sources, and filter
-                  the local record by category, country, or search text.
-                </p>
+                <EventStats stats={eventList.stats} className="mt-2" />
               </div>
 
               <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:max-w-2xl xl:flex-1">
@@ -507,11 +504,6 @@ export default function HomePage() {
               </div>
             ) : null}
           </section>
-
-          <EventStats
-            stats={eventList.stats}
-            className="mt-3 [&_dd]:text-2xl [&_dl]:grid-cols-3 [&_dl]:gap-2 [&_dt]:text-xs [&_div]:p-3 sm:[&_dd]:text-3xl sm:[&_dt]:text-sm sm:[&_div]:p-4"
-          />
 
           <div className="mt-3 space-y-3">
             {metadataStatus === "loading" ? (

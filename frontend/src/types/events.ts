@@ -15,6 +15,7 @@ export type FilterState = {
 export type Category = {
   id: string;
   label: string;
+  description?: string;
 };
 
 export type CountryOption = {

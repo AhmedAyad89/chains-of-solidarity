@@ -102,6 +102,10 @@ export default function TrendsPage() {
           draft={draft}
           onDraftChange={setDraft}
           onApply={() => setApplied({ ...draft, categoryIds: [...draft.categoryIds] })}
+          onClear={() => {
+            setDraft({ ...DEFAULT_TREND_FILTERS, categoryIds: [] });
+            setApplied({ ...DEFAULT_TREND_FILTERS, categoryIds: [] });
+          }}
           categories={metadata.categories}
           countries={metadata.countries}
         />

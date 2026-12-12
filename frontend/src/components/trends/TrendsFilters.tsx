@@ -10,7 +10,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  DEFAULT_TREND_FILTERS,
   type TrendFilterState,
   type TrendRangeMonths,
 } from "@/components/trends/trendData";
@@ -21,6 +20,7 @@ type TrendsFiltersProps = {
   draft: TrendFilterState;
   onDraftChange: (draft: TrendFilterState) => void;
   onApply: () => void;
+  onClear: () => void;
   categories: Category[];
   countries: CountryOption[];
 };
@@ -31,6 +31,7 @@ export function TrendsFilters({
   draft,
   onDraftChange,
   onApply,
+  onClear,
   categories,
   countries,
 }: TrendsFiltersProps) {
@@ -64,6 +65,7 @@ export function TrendsFilters({
               <button
                 key={category.id}
                 type="button"
+                title={category.description}
                 aria-pressed={selected}
                 onClick={() => toggleCategory(category.id)}
                 className={cn(
@@ -131,7 +133,7 @@ export function TrendsFilters({
           <Button
             type="button"
             variant="outline"
-            onClick={() => onDraftChange({ ...DEFAULT_TREND_FILTERS, categoryIds: [] })}
+            onClick={onClear}
           >
             Clear
           </Button>

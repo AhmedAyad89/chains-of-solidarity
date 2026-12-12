@@ -187,6 +187,7 @@ class CreateEventRequest(BaseModel):
 class Category(BaseModel):
     id: str
     label: str
+    description: str = ""
 
 
 class CountryOption(BaseModel):

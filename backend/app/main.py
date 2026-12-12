@@ -83,7 +83,7 @@ def _categories_by_event(
     placeholders = ",".join("?" for _ in event_ids)
     rows = connection.execute(
         f"""
-        SELECT ec.event_id, c.id, c.label
+        SELECT ec.event_id, c.id, c.label, c.description
         FROM event_categories ec
         JOIN categories c ON c.id = ec.category_id
         WHERE ec.event_id IN ({placeholders})
@@ -93,7 +93,11 @@ def _categories_by_event(
     ).fetchall()
     for row in rows:
         categories[row["event_id"]].append(
-            {"id": row["id"], "label": row["label"]}
+            {
+                "id": row["id"],
+                "label": row["label"],
+                "description": row["description"],
+            }
         )
     return categories
 
@@ -231,7 +235,7 @@ def get_metadata() -> dict[str, object]:
         categories = [
             dict(row)
             for row in connection.execute(
-                "SELECT id, label FROM categories ORDER BY rowid"
+                "SELECT id, label, description FROM categories ORDER BY rowid"
             ).fetchall()
         ]
     return {

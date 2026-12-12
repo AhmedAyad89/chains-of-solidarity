@@ -2,14 +2,37 @@
 
 from app.countries import COUNTRIES
 
-CATEGORY_IDS = (
-    "land_confiscation",
-    "settler_state_violence",
-    "demolitions",
-    "forced_displacement",
-    "tourism_normalization",
-    "corporate_institutional_complicity",
+CATEGORIES = (
+    {
+        "id": "strategic_acquisition",
+        "label": "Strategic acquisition",
+        "description": "Legal purchase of land that is then used for exclusive purposes.",
+    },
+    {
+        "id": "planned_gentrification",
+        "label": "Planned gentrification",
+        "description": (
+            "Using economic privilege to own properties at the expense of locals,"
+            " e.g. Airbnb listings."
+        ),
+    },
+    {
+        "id": "tourist_violence",
+        "label": "Tourist violence",
+        "description": "Israeli violence abroad.",
+    },
+    {
+        "id": "crime_endorsement",
+        "label": "Crime endorsement",
+        "description": "Events, congresses, and settlement real estate.",
+    },
+    {
+        "id": "militarization",
+        "label": "Militarization",
+        "description": "Using land for the presence of militarized personnel.",
+    },
 )
+CATEGORY_IDS = tuple(category["id"] for category in CATEGORIES)
 
 SOURCE_TYPES = (
     {"id": "local_report", "label": "Report by locals"},

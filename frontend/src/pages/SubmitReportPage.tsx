@@ -635,6 +635,7 @@ export default function SubmitReportPage() {
                     return (
                       <div
                         key={category.id}
+                        title={category.description}
                         className="flex items-center gap-3 rounded-md border bg-background p-3"
                       >
                         <Checkbox

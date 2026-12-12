@@ -190,7 +190,9 @@ function EventDetailContent({ event }: { event: EventDetail }) {
         <ul className="mt-2 flex flex-wrap gap-2">
           {event.categories.map((category) => (
             <li key={category.id}>
-              <Badge variant="secondary">{category.label}</Badge>
+              <Badge variant="secondary" title={category.description}>
+                {category.label}
+              </Badge>
             </li>
           ))}
         </ul>
