@@ -102,50 +102,51 @@ function EventDates({
 
 function SourceCitation({ source }: { source: EventSource }) {
   const sourceType =
-    SOURCE_TYPE_LABELS[source.source_type] ??
-    source.source_type.replace(/_/g, " ");
+    source.source_type === "other"
+      ? null
+      : (SOURCE_TYPE_LABELS[source.source_type] ??
+        source.source_type.replace(/_/g, " "));
+  const citation = [source.publisher, source.title].filter(Boolean).join(", ");
 
   return (
     <li className="rounded-lg border bg-background p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline">{sourceType}</Badge>
-        <span className="text-xs font-medium text-muted-foreground">
-          {source.stance === "supports"
-            ? "Supports the account"
-            : "Disputes the account"}
-        </span>
-      </div>
+      {sourceType || source.stance === "disputes" ? (
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          {sourceType ? <Badge variant="outline">{sourceType}</Badge> : null}
+          {source.stance === "disputes" ? (
+            <span className="text-xs font-medium text-muted-foreground">
+              Disputes the account
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
-      <p className="mt-3 break-words text-sm leading-6">
-        <span className="font-semibold">{source.publisher}</span>,{" "}
-        <cite>{source.title}</cite>
-      </p>
+      {citation ? (
+        <p className="break-words text-sm leading-6">{citation}</p>
+      ) : null}
 
-      <div className="mt-2 space-y-1 text-sm text-muted-foreground">
-        <p>
-          Publication date:{" "}
-          {source.publication_date ? (
-            <time dateTime={source.publication_date}>
-              {formatDate(source.publication_date)}
-            </time>
-          ) : (
-            "Not provided"
-          )}
+      {source.publication_date || source.section ? (
+        <p className="mt-1 text-sm text-muted-foreground">
+          {[
+            source.publication_date ? formatDate(source.publication_date) : null,
+            source.section,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
-        {source.section ? <p>Section or page: {source.section}</p> : null}
-      </div>
+      ) : null}
 
-      <div className="mt-3">
+      <div className="mt-2">
         {source.url ? (
           <a
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-            aria-label={`Open source: ${source.title} (opens in a new tab)`}
+            className="inline-flex max-w-full items-center gap-1.5 break-all rounded-sm text-sm font-semibold text-primary underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
           >
-            Open source
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            {citation ? "Open source" : source.url}
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="sr-only">(opens in a new tab)</span>
           </a>
         ) : (
           <p className="text-sm font-medium text-muted-foreground">
@@ -212,10 +213,14 @@ function EventDetailContent({ event }: { event: EventDetail }) {
         <p className="mt-2 text-sm leading-6">
           {TRUST_RATING_DEFINITIONS[event.trust_rating]}
         </p>
-        <h4 className="mt-4 text-sm font-semibold">Evidence rationale</h4>
-        <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">
-          {event.trust_rationale}
-        </p>
+        {event.trust_rationale ? (
+          <>
+            <h4 className="mt-4 text-sm font-semibold">Evidence rationale</h4>
+            <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">
+              {event.trust_rationale}
+            </p>
+          </>
+        ) : null}
       </section>
 
       <section>
@@ -228,7 +233,7 @@ function EventDetailContent({ event }: { event: EventDetail }) {
           </ul>
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">
-            No sources are attached.
+            No sources attached yet. Treat this report as unconfirmed.
           </p>
         )}
       </section>

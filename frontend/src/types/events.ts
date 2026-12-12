@@ -97,15 +97,15 @@ export type CreateEventRequest = {
   latitude: number;
   longitude: number;
   category_ids: string[];
-  trust_rating: TrustRating;
-  trust_rationale: string;
-  sources: {
-    publisher: string;
-    title: string;
+  trust_rating?: TrustRating;
+  trust_rationale?: string;
+  sources?: {
+    publisher?: string;
+    title?: string;
     url?: string | null;
     publication_date?: string | null;
-    source_type: string;
+    source_type?: string;
     section?: string | null;
-    stance: SourceStance;
+    stance?: SourceStance;
   }[];
 };

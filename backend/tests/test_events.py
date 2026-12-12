@@ -281,7 +281,6 @@ def test_verified_requires_two_distinct_supporting_sources(client: TestClient) -
         {"title": "   "},
         {"summary": ""},
         {"locality": "  "},
-        {"trust_rationale": ""},
         {"country_code": "ps"},
         {"country_code": "ZZ"},
         {"country_name": "Noncanonical name"},
@@ -295,7 +294,6 @@ def test_verified_requires_two_distinct_supporting_sources(client: TestClient) -
         {"category_ids": []},
         {"category_ids": ["demolitions", "demolitions"]},
         {"category_ids": ["unknown_category"]},
-        {"sources": []},
     ],
 )
 def test_invalid_event_fields_return_standard_422_and_rollback(
@@ -338,8 +336,7 @@ def test_non_finite_json_coordinates_return_json_safe_422(
 @pytest.mark.parametrize(
     "source_overrides",
     [
-        {"publisher": "  "},
-        {"title": ""},
+        {"publisher": "  ", "title": "", "url": None},
         {"source_type": "unknown_source_type"},
         {"url": "ftp://example.test/report"},
         {"url": "https://"},
@@ -472,3 +469,25 @@ def test_detail_includes_logged_corrections(client: TestClient) -> None:
             "created_at": "2024-01-11T00:00:00+00:00",
         }
     ]
+
+
+def test_sources_and_trust_are_optional(client: TestClient) -> None:
+    payload = event_payload()
+    del payload["trust_rating"], payload["trust_rationale"]
+    payload["sources"] = []
+    response = client.post("/api/events", json=payload)
+    assert response.status_code == 201, response.text
+    created = response.json()
+    assert created["trust_rating"] == "reported"
+    assert created["trust_rationale"] == ""
+    assert created["sources"] == []
+
+
+def test_url_only_source_is_accepted(client: TestClient) -> None:
+    created = create_event(
+        client, sources=[{"url": "https://example.test/only-a-link"}]
+    )
+    source = created["sources"][0]
+    assert source["url"] == "https://example.test/only-a-link"
+    assert source["source_type"] == "other"
+    assert source["stance"] == "supports"

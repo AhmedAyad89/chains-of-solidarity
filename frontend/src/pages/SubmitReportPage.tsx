@@ -1,17 +1,15 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type FormEvent,
 } from "react";
-import { CheckCircle2, Info, Loader2, Plus } from "lucide-react";
+import { CheckCircle2, Info, Loader2, Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { ErrorPanel } from "@/components/feedback/ErrorPanel";
 import { LoadingPanel } from "@/components/feedback/LoadingPanel";
 import { FieldErrors } from "@/components/submit/FieldErrors";
-import { SourceRow } from "@/components/submit/SourceRow";
 import {
   TRUST_RATING_OPTIONS,
   createEmptySubmissionErrors,
@@ -19,11 +17,9 @@ import {
   createSourceRow,
   hasSubmissionErrors,
   mapServerValidationIssues,
-  orderSourceTypes,
   toCreateEventRequest,
   validateReportForm,
   type ReportFormState,
-  type SourceFormState,
 } from "@/components/submit/reportForm";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -116,10 +112,6 @@ export default function SubmitReportPage() {
     }
   }, [errorFocusVersion]);
 
-  const sourceTypes = useMemo(
-    () => (metadata ? orderSourceTypes(metadata.source_types) : []),
-    [metadata],
-  );
   const hasErrors = hasSubmissionErrors(errors);
 
   function clearErrors() {
@@ -144,12 +136,12 @@ export default function SubmitReportPage() {
     }));
   }
 
-  function updateSource(key: string, patch: Partial<SourceFormState>) {
+  function updateSource(key: string, citation: string) {
     clearErrors();
     setForm((current) => ({
       ...current,
       sources: current.sources.map((source) =>
-        source.key === key ? { ...source, ...patch } : source,
+        source.key === key ? { ...source, citation } : source,
       ),
     }));
   }
@@ -208,10 +200,7 @@ export default function SubmitReportPage() {
       }
 
       if (error instanceof ApiError) {
-        const serverErrors = mapServerValidationIssues(
-          error.issues,
-          form.sources.length,
-        );
+        const serverErrors = mapServerValidationIssues(error.issues);
         if (error.issues.length === 0) {
           serverErrors.global.push(error.message);
         }
@@ -255,9 +244,9 @@ export default function SubmitReportPage() {
           Submit an event report
         </h1>
         <p className="mt-4 text-base leading-7 text-muted-foreground">
-          Reports must describe a documented event and include at least one
-          source. Local reports and local news citations are welcome alongside
-          institutional and primary sources.
+          Describe the event and where it happened. Sources and a trust
+          rating are optional for now, but a link or citation makes the record
+          far more useful.
         </p>
       </div>
 
@@ -276,7 +265,7 @@ export default function SubmitReportPage() {
       {metadataStatus === "loading" ? (
         <LoadingPanel
           className="mt-8"
-          message="Loading countries, categories, and source types…"
+          message="Loading countries and categories…"
         />
       ) : null}
 
@@ -671,138 +660,125 @@ export default function SubmitReportPage() {
             </section>
 
             <section className="panel" aria-labelledby="sources-title">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2 id="sources-title" className="text-xl font-semibold">
-                    Sources
-                  </h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    Add at least one source. A public URL is optional, so an
-                    unpublished report by locals can still be cited with its
-                    source name and title.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="shrink-0"
-                  onClick={addSource}
-                >
-                  <Plus aria-hidden="true" />
-                  Add source
-                </Button>
-              </div>
-
-              <div className="mt-6 space-y-5">
+              <h2 id="sources-title" className="text-xl font-semibold">
+                Sources, optional
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Paste a link, or describe the source (for example “Testimony
+                from local residents, March 2024”).
+              </p>
+              <div className="mt-5 space-y-3">
                 {form.sources.map((source, index) => (
-                  <SourceRow
-                    key={source.key}
-                    source={source}
-                    index={index}
-                    sourceTypes={sourceTypes}
-                    errors={errors.sources[index]}
-                    disabled={isSubmitting}
-                    canRemove={form.sources.length > 1}
-                    onChange={(patch) => updateSource(source.key, patch)}
-                    onRemove={() => removeSource(source.key)}
-                  />
+                  <div key={source.key} className="flex gap-2">
+                    <Label htmlFor={source.key} className="sr-only">
+                      Source {index + 1}
+                    </Label>
+                    <Input
+                      id={source.key}
+                      value={source.citation}
+                      onChange={(event) =>
+                        updateSource(source.key, event.target.value)
+                      }
+                      placeholder="https://… or a short citation"
+                      autoComplete="off"
+                    />
+                    {form.sources.length > 1 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="shrink-0"
+                        onClick={() => removeSource(source.key)}
+                        aria-label={`Remove source ${index + 1}`}
+                      >
+                        <X aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </div>
                 ))}
               </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3"
+                onClick={addSource}
+              >
+                <Plus aria-hidden="true" />
+                Add another source
+              </Button>
             </section>
 
             <section className="panel" aria-labelledby="trust-title">
-              <fieldset
-                className="min-w-0"
-                aria-invalid={Boolean(errors.event.trust_rating?.length)}
-                aria-describedby={joinDescribedBy(
-                  "trust-hint",
-                  errors.event.trust_rating?.length && "trust-rating-error",
-                )}
-              >
-                <legend id="trust-title" className="text-xl font-semibold">
-                  Trust rating (required)
-                </legend>
-                <p
-                  id="trust-hint"
-                  className="mt-2 text-sm leading-6 text-muted-foreground"
-                >
-                  Ratings are earned by methodology, not by source type alone.
-                </p>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {TRUST_RATING_OPTIONS.map((rating) => {
-                    const radioId = `trust-${rating.id}`;
-                    return (
-                      <div
-                        key={rating.id}
-                        className="rounded-md border bg-background p-4 has-[:checked]:border-primary has-[:checked]:bg-secondary/50"
-                      >
-                        <div className="flex items-center gap-3">
-                          <input
-                            id={radioId}
-                            type="radio"
-                            name="trust-rating"
-                            value={rating.id}
-                            checked={form.trustRating === rating.id}
-                            onChange={() => updateField("trustRating", rating.id)}
-                            required
-                            className="h-4 w-4 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                          />
-                          <Label htmlFor={radioId} className="cursor-pointer">
-                            {rating.label}
-                          </Label>
-                        </div>
-                        <p className="mt-2 pl-7 text-sm leading-6 text-muted-foreground">
-                          {rating.definition}
-                        </p>
-                      </div>
-                    );
-                  })}
+              <h2 id="trust-title" className="text-xl font-semibold">
+                Trust rating, optional
+              </h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="trust-rating">Rating</Label>
+                  <Select
+                    value={form.trustRating}
+                    onValueChange={(value) =>
+                      updateField(
+                        "trustRating",
+                        value as ReportFormState["trustRating"],
+                      )
+                    }
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger
+                      id="trust-rating"
+                      className="mt-2"
+                      aria-invalid={Boolean(errors.event.trust_rating?.length)}
+                      aria-describedby={joinDescribedBy(
+                        "trust-rating-hint",
+                        errors.event.trust_rating?.length &&
+                          "trust-rating-error",
+                      )}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TRUST_RATING_OPTIONS.map((rating) => (
+                        <SelectItem key={rating.id} value={rating.id}>
+                          {rating.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p
+                    id="trust-rating-hint"
+                    className="mt-2 text-xs text-muted-foreground"
+                  >
+                    {
+                      TRUST_RATING_OPTIONS.find(
+                        (rating) => rating.id === form.trustRating,
+                      )?.definition
+                    }
+                  </p>
+                  <FieldErrors
+                    id="trust-rating-error"
+                    messages={errors.event.trust_rating}
+                  />
                 </div>
-                <FieldErrors
-                  id="trust-rating-error"
-                  messages={errors.event.trust_rating}
-                />
-              </fieldset>
-
-              <div className="mt-6">
-                <Label htmlFor="trust-rationale">
-                  Evidence rationale <span aria-hidden="true">*</span>
-                </Label>
-                <Textarea
-                  id="trust-rationale"
-                  value={form.trustRationale}
-                  onChange={(event) =>
-                    updateField("trustRationale", event.target.value)
-                  }
-                  required
-                  rows={5}
-                  className="mt-2"
-                  aria-invalid={Boolean(errors.event.trust_rationale?.length)}
-                  aria-describedby={joinDescribedBy(
-                    "trust-rationale-hint",
-                    errors.event.trust_rationale?.length &&
-                      "trust-rationale-error",
-                  )}
-                />
-                <p
-                  id="trust-rationale-hint"
-                  className="mt-2 text-sm leading-6 text-muted-foreground"
-                >
-                  Explain how the attached sources support this rating, including
-                  source independence, consistency, or conflicting accounts.
-                </p>
-                <FieldErrors
-                  id="trust-rationale-error"
-                  messages={errors.event.trust_rationale}
-                />
+                <div>
+                  <Label htmlFor="trust-rationale">Note, optional</Label>
+                  <Textarea
+                    id="trust-rationale"
+                    value={form.trustRationale}
+                    onChange={(event) =>
+                      updateField("trustRationale", event.target.value)
+                    }
+                    rows={3}
+                    className="mt-2"
+                    placeholder="Why this rating?"
+                  />
+                </div>
               </div>
             </section>
 
             <div className="rounded-lg border bg-muted/60 p-5">
               <p className="text-sm leading-6 text-muted-foreground">
                 Submitting publishes this report immediately on the local map.
-                Confirm the source citations and evidence rationale before
-                continuing.
               </p>
               <Button
                 type="submit"

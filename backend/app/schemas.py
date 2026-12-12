@@ -45,17 +45,20 @@ def _citation_text(value: str | None) -> str | None:
 
 
 class SourceInput(BaseModel):
-    publisher: str
-    title: str
+    """A source needs only a URL or a free-text citation; the rest is optional."""
+
+    publisher: str = ""
+    title: str = ""
     url: str | None = None
     publication_date: date | None = None
-    source_type: str
+    source_type: str = "other"
     section: str | None = None
-    stance: Stance
+    stance: Stance = "supports"
 
-    _required_text = field_validator("publisher", "title", mode="before")(
-        _required_text
-    )
+    @field_validator("publisher", "title", mode="before")
+    @classmethod
+    def strip_text(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
     _optional_section = field_validator("section", mode="before")(_optional_text)
     _publication_date = field_validator("publication_date", mode="before")(_iso_date)
 
@@ -87,6 +90,12 @@ class SourceInput(BaseModel):
             raise ValueError("unknown source type")
         return value
 
+    @model_validator(mode="after")
+    def require_url_or_citation(self) -> "SourceInput":
+        if self.url is None and not self.title and not self.publisher:
+            raise ValueError("a source needs a URL or a citation")
+        return self
+
     def url_less_identity(self) -> tuple[str | None, ...]:
         return (
             _citation_text(self.publisher),
@@ -109,13 +118,21 @@ class CreateEventRequest(BaseModel):
     latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
     longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
     category_ids: list[str] = Field(min_length=1)
-    trust_rating: TrustRating
-    trust_rationale: str
-    sources: list[SourceInput] = Field(min_length=1)
+    # Sources and trust are optional for the demo; unrated events are "reported".
+    trust_rating: TrustRating = "reported"
+    trust_rationale: str = ""
+    sources: list[SourceInput] = Field(default_factory=list)
 
     _required_text = field_validator(
-        "title", "summary", "country_name", "locality", "trust_rationale", mode="before"
+        "title", "summary", "country_name", "locality", mode="before"
     )(_required_text)
+
+    @field_validator("trust_rationale", mode="before")
+    @classmethod
+    def strip_rationale(cls, value: object) -> object:
+        if value is None:
+            return ""
+        return value.strip() if isinstance(value, str) else value
     _optional_region = field_validator("region", mode="before")(_optional_text)
     _event_dates = field_validator("occurred_start", "occurred_end", mode="before")(
         _iso_date
