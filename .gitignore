@@ -1,0 +1,24 @@
+# Dependencies and environments
+node_modules/
+.venv/
+
+# Builds and caches
+dist/
+build/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tsbuildinfo
+
+# Local data and environment
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.local
+.env.*.local
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/
