@@ -19,6 +19,35 @@ export const COUNTRIES_GEOJSON = JSON.parse(
   countriesText,
 ) as CountryFeatureCollection;
 
+// Natural Earth 110m omits the Gaza Strip from PS (it falls inside Israel's
+// polygon). Add a simplified Gaza outline to PS and draw PS last so it sits on
+// top and receives clicks there.
+const GAZA_STRIP_RING: [number, number][] = [
+  [34.2165, 31.323],
+  [34.333, 31.411],
+  [34.49, 31.596],
+  [34.567, 31.544],
+  [34.43, 31.4],
+  [34.2675, 31.2195],
+  [34.2165, 31.323],
+];
+
+const psIndex = COUNTRIES_GEOJSON.features.findIndex(
+  (feature) => feature.properties.country_code === "PS",
+);
+if (psIndex !== -1) {
+  const [ps] = COUNTRIES_GEOJSON.features.splice(psIndex, 1);
+  const existing =
+    ps.geometry.type === "Polygon"
+      ? [ps.geometry.coordinates]
+      : ps.geometry.coordinates;
+  ps.geometry = {
+    type: "MultiPolygon",
+    coordinates: [...existing, [GAZA_STRIP_RING]],
+  };
+  COUNTRIES_GEOJSON.features.push(ps);
+}
+
 const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
 const codeCounts = new Map<string, number>();
 
