@@ -413,13 +413,18 @@ export default function HomePage() {
           >
             <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
               <div className="min-w-0 max-w-2xl">
-                <p className="eyebrow">One verified, visual, queryable record</p>
+                <p className="text-sm font-semibold text-primary">
+                  Evidence, placed on the map.
+                </p>
                 <h1
                   id="homepage-title"
-                  className="display-heading mt-2 text-balance text-2xl sm:text-3xl"
+                  className="display-heading mt-1 text-balance text-2xl uppercase sm:text-3xl"
                 >
-                  Evidence, placed on the map.
+                  Chains of Solidarity
                 </h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Make the network of dispossession, occupation, and complicity visible.
+                </p>
                 <EventStats stats={eventList.stats} className="mt-2" />
               </div>
 

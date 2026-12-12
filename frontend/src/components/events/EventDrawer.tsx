@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { ExternalLink } from "lucide-react";
 
 import { ErrorPanel } from "@/components/feedback/ErrorPanel";
@@ -270,11 +271,27 @@ function EventDetailContent({ event }: { event: EventDetail }) {
 export function EventDrawer({
   open,
   onOpenChange,
-  event,
-  loading,
-  error,
+  event: eventProp,
+  loading: loadingProp,
+  error: errorProp,
   onRetry,
 }: EventDrawerProps) {
+  // Keep the last open-state content while the sheet animates closed, so it
+  // doesn't flash "Event unavailable" once the selection is cleared.
+  const lastOpenProps = useRef({
+    event: eventProp,
+    loading: loadingProp,
+    error: errorProp,
+  });
+  if (open) {
+    lastOpenProps.current = {
+      event: eventProp,
+      loading: loadingProp,
+      error: errorProp,
+    };
+  }
+  const { event, loading, error } = lastOpenProps.current;
+
   const hasPopulatedEvent = !loading && error === null && event !== null;
 
   let content;
